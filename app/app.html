@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SpecWhisper</title>
+  <link rel="icon" href="../icons/icon32.png">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header class="bar">
+    <div class="brand"><img src="../icons/icon32.png" alt=""><b>SpecWhisper</b><span class="tag">BA ticket writer</span></div>
+    <div class="bar-right">
+      <span id="save-state" class="save-state" title="Everything is saved in this browser automatically."></span>
+      <button id="ai-chip" class="chip" title="Change AI">AI: checking…</button>
+      <button id="new" class="ghost">New ticket</button>
+    </div>
+  </header>
+
+  <div id="ai-menu" class="pop" hidden>
+    <p class="pop-title">Which AI should SpecWhisper use?</p>
+    <label class="opt"><input type="radio" name="ai" value="builtin" id="opt-builtin"><span><b>Chrome built-in</b><small id="opt-builtin-note">Free · private · runs on this computer</small></span></label>
+    <label class="opt"><input type="radio" name="ai" value="ollama" id="opt-ollama"><span><b>Ollama</b><small id="opt-ollama-note">Free · uses a model you installed</small><select id="ollama-model"></select></span></label>
+    <label class="opt"><input type="radio" name="ai" value="cloud" id="opt-cloud"><span><b>My AI key</b><small>Claude, OpenAI or Gemini - worked out from the key</small><input id="key-in" type="password" autocomplete="off" placeholder="sk-ant-…, sk-… or AIza…"></span></label>
+    <label class="switch"><input type="checkbox" id="ac-on" checked><span><b>Autocomplete while typing</b><small>Grey suggestions - Tab to accept, Esc to dismiss</small></span></label>
+    <div class="row"><button id="ai-save" class="primary">Save</button></div>
+    <p class="fine">Keys stay in this browser and go only to that AI provider.</p>
+  </div>
+
+  <main class="layout">
+    <!-- LEFT: one input, one button -->
+    <aside class="left">
+      <div class="card start">
+        <h1>Start here</h1>
+        <div class="modes" role="tablist" aria-label="What do you want to do?">
+          <button class="mode active" data-mode="new" role="tab"><span class="m-ico">📝</span><span class="m-txt"><b>New ticket</b><small>From notes, emails or screenshots</small></span></button>
+          <button class="mode" data-mode="jira" role="tab"><span class="m-ico">🔍</span><span class="m-txt"><b>Improve a Jira ticket</b><small>Review an existing story and fix its gaps</small></span></button>
+          <button class="mode" data-mode="record" role="tab"><span class="m-ico">🎬</span><span class="m-txt"><b>Record app flow</b><small>Click through the real app to capture the flow</small></span></button>
+        </div>
+
+        <div class="pane" data-pane="new">
+          <label class="field-label" for="input">Your notes</label>
+          <div id="drop" class="drop">
+            <textarea id="input" rows="10" placeholder="Paste meeting notes, an email or a rough idea.&#10;&#10;Tip: paste screenshots with Ctrl+V or drop them here."></textarea>
+            <div id="thumbs" class="thumbs"></div>
+          </div>
+          <label class="field-label" for="design-links">🔗 Design link <span class="opt-tag">optional</span><span id="design-count" class="count"></span></label>
+          <input id="design-links" type="url" placeholder="Figma, Adobe XD or prototype link">
+          <button id="go-new" class="primary big">✨ Write the ticket</button>
+          <p class="fine">Writes the main sections (title, story, context, acceptance criteria, flow). Add the rest one by one with <b>✨ Fill with AI</b>.</p>
+        </div>
+
+        <div class="pane" data-pane="jira" hidden>
+          <label class="field-label" for="jira-link">Jira ticket link</label>
+          <input id="jira-link" type="url" placeholder="https://yourcompany.atlassian.net/browse/ABC-123">
+          <p class="fine">Uses your Jira login in this browser. You get a review of the ticket and an improved version you can copy back.</p>
+          <button id="go-jira" class="primary big">🔍 Review &amp; improve</button>
+        </div>
+
+        <div class="pane" data-pane="record" hidden>
+          <label class="field-label" for="app-link">App or website link</label>
+          <input id="app-link" type="url" placeholder="https://stage.yourapp.com/login">
+          <p class="fine">The app opens in a new tab. Click through the journey, then press <b>Stop</b> on that page. If a ticket is open, the recorded flow is compared with it.</p>
+          <button id="go-record" class="primary big">🎬 Start recording</button>
+        </div>
+
+        <button id="stop-ai" class="stop big" hidden>■ Stop AI</button>
+        <p id="status" class="status" aria-live="polite"></p>
+        <div id="rec-live" class="rec-live" hidden>
+          <span class="dot"></span><span id="rec-count">Recording in the other tab…</span>
+          <button id="rec-stop" class="danger">Stop</button>
+        </div>
+        <div id="shots-ask" class="shots-ask" hidden>
+          <span>📷 Screenshots need one more permission from Chrome.</span>
+          <button id="shots-allow" class="primary">Allow screenshots</button>
+        </div>
+      </div>
+
+      <div id="setup" class="card setup" hidden>
+        <h2>One-time setup</h2>
+        <p>This computer can't run Chrome's free built-in AI. Paste an AI key once (Claude, OpenAI or Gemini) and SpecWhisper will remember it. If you use Ollama, pick it in the AI menu at the top instead.</p>
+        <input id="setup-key" type="password" autocomplete="off" placeholder="sk-ant-…, sk-… or AIza…">
+        <button id="setup-save" class="primary">Save and continue</button>
+      </div>
+
+      <p class="fine">Right-click any selected text on a web page → <b>Send to SpecWhisper</b>.</p>
+    </aside>
+
+    <!-- RIGHT: the ticket document -->
+    <section class="right">
+      <div id="review" class="card review" hidden>
+        <div class="review-head"><h2>Review of the original ticket</h2><span id="orig-score" class="pill"></span></div>
+        <div id="review-body" class="md"></div>
+        <details><summary>Show the original ticket</summary><div id="orig-body" class="md"></div></details>
+      </div>
+
+      <div id="doc-wrap" class="card doc-wrap">
+        <div id="ai-note" class="ai-note" hidden>
+          <span>✨ <b>AI suggested</b> - feel free to edit the fields. Click <b>✎ Edit</b> on any section to change it.</span>
+          <button id="ai-note-close" class="link" title="Hide this message">✕</button>
+        </div>
+        <div id="doc-bar" class="doc-bar" hidden>
+          <div class="ready">
+            <span id="score" class="pill"></span>
+            <span id="missing" class="missing"></span>
+          </div>
+          <div class="actions">
+            <button id="toggle-all" class="ghost small" title="Open or close all sections">▸ Collapse all</button>
+            <button id="fill-empty" class="ghost" hidden>✨ Fill empty sections</button>
+            <button id="fix" class="ghost">Fix gaps</button>
+            <button id="copy-img" class="ghost">Copy diagram</button>
+            <button id="download" class="ghost">Download</button>
+            <button id="copy" class="primary">Copy for Jira</button>
+          </div>
+        </div>
+        <div id="empty" class="empty">
+          <div class="empty-icon">📝</div>
+          <p><b>Your ticket will appear here.</b></p>
+          <p>Every section can be edited - just click on it. Anything the AI had to guess is marked <mark>assumed</mark> so you can check it. The word is left out when you copy to Jira or download.</p>
+        </div>
+        <article id="doc" class="doc"></article>
+      </div>
+
+      <div id="flow" class="card" hidden>
+        <div class="review-head"><h2>Recorded flow</h2>
+          <div class="actions">
+            <button id="flow-write" class="primary">📝 Write ticket from this recording</button>
+            <button id="flow-use" class="ghost">Use as ticket flow</button>
+            <button id="flow-tc" class="ghost">Download test case</button>
+          </div>
+        </div>
+        <div id="flow-diagram" class="md"></div>
+        <div id="flow-compare" class="md"></div>
+        <details><summary>Steps and screenshots</summary><ol id="flow-steps" class="steps"></ol></details>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" hidden></div>
+  <div id="lightbox" class="lightbox" hidden><img alt=""></div>
+
+  <script src="../lib/mermaid.min.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
