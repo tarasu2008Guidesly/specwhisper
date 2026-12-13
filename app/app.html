@@ -20,7 +20,7 @@
   <div id="ai-menu" class="pop" hidden>
     <p class="pop-title">Which AI should SpecWhisper use?</p>
     <label class="opt"><input type="radio" name="ai" value="builtin" id="opt-builtin"><span><b>Chrome built-in</b><small id="opt-builtin-note">Free · private · runs on this computer</small></span></label>
-    <label class="opt"><input type="radio" name="ai" value="ollama" id="opt-ollama"><span><b>Ollama</b><small id="opt-ollama-note">Free · uses a model you installed</small><select id="ollama-model"></select></span></label>
+    <label class="opt"><input type="radio" name="ai" value="ollama" id="opt-ollama"><span><b>Ollama</b><small id="opt-ollama-note">Free · uses a model you installed</small><a id="ollama-help" class="opt-help" href="https://www.whisperstudio.pro/specwhisper/support#ollama" target="_blank" rel="noopener" hidden>How to set up Ollama (free, about 5 minutes) ↗</a><select id="ollama-model"></select></span></label>
     <label class="opt"><input type="radio" name="ai" value="cloud" id="opt-cloud"><span><b>My AI key</b><small>Claude, OpenAI or Gemini - worked out from the key</small><input id="key-in" type="password" autocomplete="off" placeholder="sk-ant-…, sk-… or AIza…"></span></label>
     <label class="switch"><input type="checkbox" id="ac-on" checked><span><b>Autocomplete while typing</b><small>Grey suggestions - Tab to accept, Esc to dismiss</small></span></label>
     <div class="row"><button id="ai-save" class="primary">Save</button></div>

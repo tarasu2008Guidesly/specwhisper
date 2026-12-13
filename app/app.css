@@ -229,3 +229,6 @@ summary { cursor: pointer; color: var(--muted); font-weight: 600; }
 
 .shots-ask { display: flex; align-items: center; gap: 10px; margin-top: 8px; padding: 10px; border-radius: 10px; background: var(--soft); font-size: 13px; }
 .shots-ask .primary { margin-left: auto; padding: 6px 12px; white-space: nowrap; }
+
+.opt-help { display: block; margin-top: 4px; font-size: 12px; font-weight: 600; color: var(--accent, #2563eb); text-decoration: underline; cursor: pointer; }
+.opt-help[hidden] { display: none; }

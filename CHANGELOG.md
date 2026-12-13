@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1 - 13 December 2026
+- When Ollama is not running or has no model, the AI menu shows a "How to set up Ollama" link to the short guide on whisperstudio.pro.
+- The LICENSE file is now inside the extension package too.
+
 ## 1.0.0 - 12 December 2026
 First release on the Chrome Web Store.
 - Site access is asked per site (Jira ticket or app to record), not for all sites at install.

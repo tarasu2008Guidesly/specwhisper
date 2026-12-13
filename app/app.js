@@ -1403,6 +1403,8 @@ $('#ai-chip').addEventListener('click', async () => {
   $('#opt-ollama').disabled = !models?.length;
   sel.hidden = !models?.length;
   $('#opt-ollama-note').textContent = models === null ? 'Not running on this computer' : models.length ? 'Free · uses a model you installed' : 'Running, but no models installed';
+  // SpecWhisper can't install Ollama: show where the short set-up steps are
+  $('#ollama-help').hidden = Boolean(models?.length);
 });
 $('#ai-save').addEventListener('click', async () => {
   try {
